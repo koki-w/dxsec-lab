@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set heading = "点検記録を修正" if record else "点検記録を登録" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block body %}
+{% set back = url_for('detail', record_id=record.id) if record else url_for('index') %}
+<h1>{{ heading }}</h1>
+<div class="card narrow">
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form class="stack" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <label>設備名<input name="equipment" value="{{ values.equipment }}" required maxlength="120"></label>
+    <label>点検日<input type="date" name="inspected_on" value="{{ values.inspected_on }}" required></label>
+    <label>結果
+      <select name="result" required>
+        <option value="">選択してください</option>
+        {% for result in results %}
+        <option{% if values.result == result %} selected{% endif %}>{{ result }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>所見<textarea name="notes" rows="5" maxlength="4000">{{ values.notes }}</textarea></label>
+    <label>写真
+      <input type="file" name="photo" accept="image/png" aria-describedby="photo-help">
+      <small id="photo-help">PNG、2MB・20メガピクセルまで。{% if record and record.has_photo %}写真を選ばない場合は登録済みの写真を使用します。{% endif %}</small>
+    </label>
+    <div class="actions"><button>保存</button><a href="{{ back }}">キャンセル</a></div>
+  </form>
+</div>
+{% endblock %}

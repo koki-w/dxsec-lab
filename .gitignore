@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .env
+.venv/
 *.db
 sbom.cdx.json
 infra/out/
