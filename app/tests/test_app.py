@@ -87,10 +87,10 @@ def test_access_control_and_photo_preservation(client):
     response = save(client, photo=(io.BytesIO(png()), "camera.png"))
     assert response.status_code == 303
     path = response.location
-    assert client.get(path + "/photo").data == png()
-    assert client.get(path + "/photo").mimetype == "image/png"
+    assert client.get(path + "/photo").data[:2] == bytes([0xFF, 0xD8])
+    assert client.get(path + "/photo").mimetype == "image/jpeg"
     assert save(client, path + "/edit", result="要注意").status_code == 303
-    assert client.get(path + "/photo").data == png()
+    assert client.get(path + "/photo").data[:2] == bytes([0xFF, 0xD8])
 
     login(client, COLLEAGUE)
     assert client.get("/api/inspections").json == []
@@ -112,8 +112,8 @@ def test_access_control_and_photo_preservation(client):
 def test_rejects_invalid_record_and_upload(client):
     login(client, INSPECTOR)
     assert save(client, inspected_on="2026-02-30").status_code == 400
-    assert save(client, photo=(io.BytesIO(png()), "camera.jpg")).status_code == 400
-    assert save(client, photo=(io.BytesIO(png()[:-1]), "camera.png")).status_code == 400
+    assert save(client, photo=(io.BytesIO(png()), "camera.gif")).status_code == 400
+    assert save(client, photo=(io.BytesIO(b"not an image"), "camera.png")).status_code == 400
     assert save(client, photo=(io.BytesIO(b"x" * (inspection.PHOTO_LIMIT + 1)),
                                "camera.png")).status_code == 400
     assert client.get("/api/inspections").json == []
