@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}予約{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>会議室を予約</h1>
+  <form class="fields booking" method="post" action="{{ url_for('book') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>会議室<select name="room" required>
+      {% for room in rooms %}
+        <option value="{{ room }}" {% if request.form.get('room') == room %}selected{% endif %}>{{ room }}</option>
+      {% endfor %}
+    </select></label>
+    <label>日付<input type="date" name="day" value="{{ request.form.get('day', '') }}" required></label>
+    <label>時間帯<select name="period" required>
+      {% for period, label in periods.items() %}
+        <option value="{{ period }}" {% if request.form.get('period') == period %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select></label>
+    <button>予約する</button>
+  </form>
+</section>
+<section class="panel">
+  <h2>自分の予約</h2>
+  {% if rows %}
+    <table>
+      <thead><tr><th scope="col">日付</th><th scope="col">会議室</th><th scope="col">時間帯</th><th scope="col">操作</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.day }}</td><td>{{ row.room }}</td><td>{{ periods[row.period] }}</td>
+            <td><form method="post" action="{{ url_for('cancel', reservation_id=row.id) }}">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <button class="secondary" aria-label="{{ row.day }} 会議室{{ row.room }} {{ periods[row.period] }}の予約を取り消す">取り消す</button>
+            </form></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>予約はまだありません。</p>
+  {% endif %}
+</section>
+{% endblock %}
