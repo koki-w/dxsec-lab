@@ -70,6 +70,15 @@ def png():
     ])
 
 
+def test_ping_without_login(client, monkeypatch):
+    monkeypatch.setenv("APP_VERSION", "1.2.3")
+
+    response = client.get("/ping")
+
+    assert response.status_code == 200
+    assert response.json == {"status": "ok", "version": "1.2.3"}
+
+
 def test_access_control_and_photo_preservation(client):
     assert client.get("/api/inspections").status_code == 401
     assert client.get("/").status_code == 302

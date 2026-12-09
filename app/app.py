@@ -141,6 +141,11 @@ def login_required(view):
     return wrapped
 
 
+@app.get("/ping")
+def ping():
+    return jsonify(status="ok", version=os.environ.get("APP_VERSION"))
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if g.user:
