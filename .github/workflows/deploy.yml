@@ -1,13 +1,16 @@
-# 演習4：CD のワークフロー（.github/workflows/deploy.yml に置きます）
+# 演習3：CD のワークフロー（.github/workflows/deploy.yml に置きます）
 #   1. イメージを作って ECR に置き、Amazon Inspector の検査を待つ
 #   2. ステージングに配置して、動くことを確かめる
 #   3. 承認（production の環境の Required reviewers）を待ってから、同じイメージを本番に配置する
+# 第7コマ（演習4）では、try/ で始まるブランチを push して、ステージングだけに出します。
+#   本番に出るのは main だけです。try/ のブランチでは、検査で重大な脆弱性が見つかっても止めずに記録し、
+#   ステージングで「本当に届くか」を確かめる材料にします
 # 値は GitHub の Settings → Secrets and variables → Actions → Variables に、受講者カードのとおりに登録します
 name: deploy
 
 on:
   push:
-    branches: [main]
+    branches: [main, "try/**"]
     paths: ["app/**"]
   workflow_dispatch:
 
@@ -72,7 +75,10 @@ jobs:
                      --query 'imageScanFindings.findingSeverityCounts.CRITICAL' --output text)
           echo "CRITICAL の件数：$critical"
           if [ "$critical" != "None" ] && [ "$critical" -gt 0 ]; then
-            echo "重大な脆弱性があるため、配置を止めます"; exit 1
+            if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+              echo "重大な脆弱性があるため、配置を止めます"; exit 1
+            fi
+            echo "::warning::重大な脆弱性があります。try/ のブランチのため、ステージングだけに出して調べます（本番には出ません）"
           fi
 
   staging:
@@ -99,6 +105,7 @@ jobs:
 
   production:
     needs: [build, staging]
+    if: github.ref == 'refs/heads/main' # 本番に出るのは main だけ
     runs-on: ubuntu-24.04
     environment: production # Required reviewers の承認を待つ
     permissions:

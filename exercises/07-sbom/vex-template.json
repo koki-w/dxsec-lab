@@ -1,0 +1,16 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://example.invalid/vex/dxsec-lab-001",
+  "author": "受講者の名前",
+  "timestamp": "2026-12-09T00:00:00+09:00",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": { "name": "CVE-XXXX-XXXXX" },
+      "products": [ { "@id": "pkg:github/YOUR-NAME/dxsec-lab" } ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "このアプリでは、脆弱性のある機能（例：○○の処理）を使っていないため。確かめた方法：○○"
+    }
+  ]
+}

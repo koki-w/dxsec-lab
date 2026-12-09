@@ -20,7 +20,7 @@
     </label>
     <label>所見<textarea name="notes" rows="5" maxlength="4000">{{ values.notes }}</textarea></label>
     <label>写真
-      <input type="file" name="photo" accept="image/png" aria-describedby="photo-help">
+      <input type="file" name="photo" accept=".png,.jpg,.jpeg,.webp" aria-describedby="photo-help">
       <small id="photo-help">PNG、2MB・20メガピクセルまで。{% if record and record.has_photo %}写真を選ばない場合は登録済みの写真を使用します。{% endif %}</small>
     </label>
     <div class="actions"><button>保存</button><a href="{{ back }}">キャンセル</a></div>

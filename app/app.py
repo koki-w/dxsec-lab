@@ -16,7 +16,7 @@ from flask import (
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from png_photo import valid_png
+from PIL import Image
 
 RESULTS = ("正常", "要注意", "異常")
 PHOTO_LIMIT = 2 * 1024 * 1024
@@ -239,9 +239,17 @@ def read_photo(upload):
     data = upload.stream.read(PHOTO_LIMIT + 1)
     if len(data) > PHOTO_LIMIT:
         raise ValueError("写真は2MB以内にしてください。")
-    if Path(upload.filename).suffix.lower() == ".png" and valid_png(data):
-        return data, "image/png"
-    raise ValueError("写真は20メガピクセル以下のPNGを選んでください。")
+    if Path(upload.filename).suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
+        raise ValueError("写真は JPEG、PNG、WebP を選んでください。")
+    try:
+        with Image.open(io.BytesIO(data)) as im:
+            im = im.convert("RGB")
+            im.thumbnail((1600, 1600))
+            out = io.BytesIO()
+            im.save(out, "JPEG", quality=85)
+    except (OSError, Image.DecompressionBombError):
+        raise ValueError("写真として読めませんでした。")
+    return out.getvalue(), "image/jpeg"
 
 
 def validate(values):
