@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}エラー{% endblock %}
+{% block body %}
+<p class="error" role="alert">{{ message }}</p>
+<a href="{{ url_for('index') }}">点検記録一覧へ</a>
+{% endblock %}

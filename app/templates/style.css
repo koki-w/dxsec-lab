@@ -1,0 +1,55 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.6 system-ui, sans-serif;
+  color: #172923;
+  background: #f3f6f4;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { background: #153b31; color: white; }
+.wrap { width: min(100% - 2rem, 62rem); margin-inline: auto; }
+nav, .account, .heading, .actions {
+  display: flex; align-items: center; justify-content: space-between; gap: .85rem; flex-wrap: wrap;
+}
+nav { min-height: 4rem; padding-block: .65rem; }
+.brand { color: inherit; font-weight: 750; text-decoration: none; }
+main { padding-block: 2rem 4rem; }
+h1 { margin: .4rem 0 1.15rem; line-height: 1.25; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+a { color: #145d4c; }
+button, .button {
+  display: inline-block; border: 1px solid transparent; border-radius: .45rem;
+  padding: .55rem 1rem; background: #14634f; color: white; font: inherit;
+  font-weight: 650; cursor: pointer; text-decoration: none;
+}
+button:hover, .button:hover { background: #0c4939; }
+.secondary { background: transparent; border-color: #a8c6b9; }
+:focus-visible { outline: 3px solid #a85100; outline-offset: 3px; }
+.card, .notice, .error {
+  border: 1px solid #d6e1db; border-radius: .65rem; padding: 1.35rem; background: white;
+}
+.narrow { max-width: 40rem; }
+.login { max-width: 29rem; margin: 2rem auto; }
+form.stack { display: grid; gap: 1rem; }
+label { display: grid; gap: .3rem; font-weight: 650; }
+input, select, textarea {
+  min-width: 0; width: 100%; font: inherit; color: inherit; background: #fbfdfc;
+  border: 1px solid #80978b; border-radius: .4rem; padding: .55rem .65rem;
+}
+input[type=file] { padding: .45rem; }
+small { color: #4d6259; font-weight: 400; }
+.actions { justify-content: flex-start; }
+.table-scroll { overflow-x: auto; padding: 0; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: .85rem 1rem; text-align: left; border-bottom: 1px solid #d6e1db; }
+th { background: #e8f0eb; white-space: nowrap; }
+td:nth-child(2) { white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.badge { display: inline-block; white-space: nowrap; border-radius: 1rem; padding: .1rem .65rem; background: #e1f1e6; color: #185236; }
+.badge[data-result="要注意"] { background: #fff1cf; color: #735100; }
+.badge[data-result="異常"], .error { background: #fce5e4; color: #862a26; }
+.notice { background: #e8f4ed; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .65rem 1.2rem; }
+dt { font-weight: 650; }
+dd { margin: 0; overflow-wrap: anywhere; }
+.notes { white-space: pre-wrap; overflow-wrap: anywhere; }
+img { display: block; max-width: 100%; max-height: 38rem; border-radius: .4rem; }
