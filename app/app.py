@@ -191,8 +191,6 @@ def index():
 @app.get("/admin/inspections")
 @login_required
 def admin_list():
-    if g.user["role"] != "admin":
-        abort(403)
     return redirect(url_for("index"))
 
 
