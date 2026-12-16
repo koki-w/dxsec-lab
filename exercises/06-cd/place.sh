@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 演習4のひな形を置きます（Dockerfile、deploy.yml、配置のスクリプト）
+# 演習3のひな形を置きます（Dockerfile、deploy.yml、配置のスクリプト）
 set -euo pipefail
 cd ~/environment/dxsec-lab
 git switch main -q && git pull -q
 git switch -c cd 2>/dev/null || git switch cd
-T=exercises/07-cd/templates
+T=exercises/06-cd/templates
 cp "$T/Dockerfile" app/
 mkdir -p .github/scripts
 cp "$T/deploy.yml" .github/workflows/

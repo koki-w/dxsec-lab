@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# 演習4：ワークフローを actionlint と zizmor で検査します
+# 演習3：ワークフローを actionlint と zizmor で検査します
 export PATH="$HOME/.local/bin:$PATH"
 cd ~/environment/dxsec-lab
 echo "== 1 わざと問題を入れた例（bad-example.yml）"
-zizmor exercises/07-cd/templates/bad-example.yml
+zizmor exercises/06-cd/templates/bad-example.yml
 echo
 echo "== 2 自分のワークフロー"
 actionlint || true

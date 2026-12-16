@@ -90,6 +90,11 @@ def check_patch(patch: str) -> None:
         if is_test_file(m.group(1).strip()):
             deny(f"テスト {m.group(1).strip()} を消そうとしています。テストが通らないときは、テストではなくアプリのコードを直してください。")
     test_patched = any(is_test_file(f.strip()) for f in patched_files(patch))
+    if test_patched:
+        removed = sum(1 for line in patch.splitlines() if re.match(r"^-\s*(async\s+)?def\s+test_", line))
+        added = sum(1 for line in patch.splitlines() if re.match(r"^\+\s*(async\s+)?def\s+test_", line))
+        if removed > added:
+            deny("テストの関数を減らそうとしています。テストが通らないときや時間がかかるときも、テストは消さずに、人に相談してください。")
     for line in added_lines(patch):
         if test_patched and any(re.search(p, line) for p in WEAKEN_TEST):
             deny("テストを飛ばす、または必ず通るように書き換えようとしています。テストではなくアプリのコードを直してください。")
@@ -120,6 +125,12 @@ def check_bash(cmd: str) -> None:
         deny("鍵や認証情報が入ったファイル（.env、~/.aws など）は読み書きできません。設定の例は .env.example を見てください。")
     if re.search(r"\b(rm|git\s+rm|mv)\b[^;&|]*(\btests?/|test_\w*\.py)", cmd):
         deny("テストを消したり移したりしようとしています。テストが通らないときは、テストではなくアプリのコードを直してください。")
+    # シェルやスクリプトからテストのファイルを書き換えると、パッチの検査（テストの関数を減らしていないか）を通らないため止める
+    if re.search(r"(\btests?/|test_\w*\.py)", cmd) and re.search(
+        r"write_text|write_bytes|open\([^)]*['\"][wax]\+?b?['\"]|\.unlink\(|os\.remove|\bsed\s+-i|\bperl\s+-\w*i|\btee\b|\btruncate\b|>>?\s*['\"]?[\w./-]*(tests?/|test_)",
+        cmd,
+    ):
+        deny("シェルやスクリプトからテストのファイルを書き換えることはできません。テストの追加や修正は、パッチ（apply_patch）で行ってください。")
     for p in PROTECTED:
         if re.search(rf"(>|tee|sed\s+-i|mv|cp|rm)[^;&|]*{re.escape(p)}", cmd):
             deny(f"{p} はハーネスの設定なので変更できません。")
