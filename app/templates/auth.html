@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth">
+<h1>{{ '利用者登録' if register else 'ログイン' }}</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>利用者名<input name="name" value="{{ request.form.get('name','') }}" autocomplete="username" maxlength="50" required></label>
+<label>パスワード（8文字以上）<input type="password" name="password" autocomplete="{{ 'new-password' if register else 'current-password' }}" minlength="8" maxlength="256" required></label>
+<button>{{ '登録して始める' if register else 'ログイン' }}</button>
+</form>
+{% if register %}<a href="/login">ログインに戻る</a>
+{% else %}<a href="/register">初めての方は利用者登録へ</a>{% endif %}
+</section>
+{% endblock %}

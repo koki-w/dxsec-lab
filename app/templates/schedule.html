@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+<h1>点検予定を登録</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="fields">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>設備名<input name="equipment" maxlength="100" value="{{ request.form.get('equipment','') }}" required></label>
+<label>点検日<input type="date" name="day" value="{{ request.form.get('day','') }}" required></label>
+<label>担当者<input name="assignee" maxlength="100" value="{{ request.form.get('assignee','') }}" required></label>
+<button>予定を登録</button>
+</form>
+</section>
+<section>
+<h2>自分が登録した予定（{{ rows|length }}件）</h2>
+{% if rows %}
+<table>
+<thead><tr><th>点検日 ↑</th><th>設備名</th><th>担当者</th></tr></thead>
+<tbody>
+{% for row in rows %}
+<tr><td>{{ row.day }}</td><td>{{ row.equipment }}</td><td>{{ row.assignee }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% else %}<p>まだ予定がありません。上のフォームから登録してください。</p>{% endif %}
+</section>
+{% endblock %}
