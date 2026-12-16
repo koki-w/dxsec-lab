@@ -372,6 +372,12 @@ def not_found(error):
     return render_template("error.html", message="指定されたページや記録が見つかりません。"), 404
 
 
+# 演習4：写真を明るくする処理と、そのテスト（photo_light.py）
+from photo_light import PhotoCheck  # noqa: E402
+
+app.wsgi_app = PhotoCheck(app.wsgi_app)
+
+
 if __name__ == "__main__":
     if not app.secret_key:
         raise SystemExit("環境変数 SECRET_KEY を設定してください。")
