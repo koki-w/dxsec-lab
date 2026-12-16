@@ -98,6 +98,11 @@ def add_user(username, role):
     click.echo(f"ユーザーを登録しました: {username}")
 
 
+@app.get("/ping")
+def ping():
+    return jsonify(status="ok", version=os.environ.get("APP_VERSION"))
+
+
 @app.before_request
 def load_user_and_check_csrf():
     user_id = session.get("user_id")

@@ -37,6 +37,13 @@ def client(tmp_path):
     app.config.update(previous)
 
 
+def test_ping_without_login(client, monkeypatch):
+    monkeypatch.setenv("APP_VERSION", "1.2.3")
+    response = client.get("/ping")
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "ok", "version": "1.2.3"}
+
+
 def csrf(client, path):
     page = client.get(path)
     assert page.status_code == 200
