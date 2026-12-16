@@ -73,8 +73,8 @@ for t in semgrep pysemgrep zizmor pre-commit; do
   [ -e "$VENV/bin/$t" ] && ln -sf "$VENV/bin/$t" "$BIN/$t"
 done
 
-echo "== pytest（アプリと同じ python3 に入れます）"
-python3 -m pip install --user --quiet "pytest==${PYTEST_VERSION}"
+echo "== pytest と Flask（アプリと同じ python3 に入れます）"
+python3 -m pip install --user --quiet "pytest==${PYTEST_VERSION}" "flask==${FLASK_VERSION}"
 
 echo "入りました：$(ls "$BIN" | tr '\n' ' ')"
 case ":$PATH:" in *":$BIN:"*) ;; *) echo "※ PATH に $BIN を加えてください（export PATH=\"\$HOME/.local/bin:\$PATH\"）";; esac

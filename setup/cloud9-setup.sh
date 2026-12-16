@@ -11,6 +11,16 @@ if ! grep -q 'HOME/.local/bin' ~/.bashrc; then
 fi
 export PATH="$HOME/.local/bin:$PATH"
 
+echo "== ディスクの確認（講師が EBS を広げていれば、ファイルシステムも広げます）"
+root_src=$(findmnt -n -o SOURCE /)
+root_disk="/dev/$(lsblk -n -o PKNAME "$root_src")"
+root_part=$(cat "/sys/class/block/$(basename "$root_src")/partition" 2>/dev/null || echo "")
+if [ -n "$root_part" ] && command -v growpart >/dev/null; then
+  sudo growpart "$root_disk" "$root_part" >/dev/null 2>&1 || true
+  sudo xfs_growfs -d / >/dev/null 2>&1 || true
+fi
+df -h / | tail -1
+
 echo "== Node.js の確認"
 if ! command -v node >/dev/null || [ "$(node -e 'console.log(process.versions.node.split(".")[0])')" -lt 20 ]; then
   echo "Node.js 20 以上が見つからないため、入れます"
@@ -26,13 +36,15 @@ fi
 python3.11 --version
 
 echo "== Codex CLI"
+# Cloud9 の Node.js は root の場所に入っているため、npm の入れ先を自分の ~/.local にする（sudo を使わないため）
+npm config set prefix "$HOME/.local"
 npm install -g @openai/codex >/dev/null
 codex --version
 
 echo "== 検査の道具"
 bash "$HERE/install-tools.sh"
 
-echo "== Docker の確認（第7コマで使います）"
+echo "== Docker の確認（第6コマで使います）"
 docker --version || echo "※ Docker が見つかりません。講師に伝えてください"
 
 if [ "${1:-}" = "--no-login" ]; then exit 0; fi

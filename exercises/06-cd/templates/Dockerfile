@@ -1,4 +1,4 @@
-# 演習4：アプリのコンテナのイメージを作るためのひな形（app/Dockerfile に置きます）
+# 演習3：アプリのコンテナのイメージを作るためのひな形（app/Dockerfile に置きます）
 FROM public.ecr.aws/docker/library/python:3.12-slim
 
 # root ではない利用者で動かす

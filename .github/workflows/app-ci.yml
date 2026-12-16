@@ -26,13 +26,26 @@ jobs:
         run: |
           bash setup/install-tools.sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      # ハーネスだけを置いた段階では、アプリがまだありません。そのときはアプリの検査を飛ばします
+      - name: アプリがあるかを確かめる
+        id: app
+        run: |
+          if [ -f app/requirements.txt ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::app/requirements.txt がまだないため、アプリの検査を飛ばします"
+          fi
       - name: アプリの部品を入れる
+        if: steps.app.outputs.exists == 'true'
         run: pip install -r app/requirements.txt
       - name: 手元と同じ検査（秘密情報、危ない書き方、テスト）
+        if: steps.app.outputs.exists == 'true'
         run: ./scripts/check.sh
       - name: 履歴全体の秘密情報の検査（betterleaks）
         run: betterleaks git --redact --no-banner --config .betterleaks.toml .
       - name: 部品の既知の脆弱性の検査（grype）
+        if: steps.app.outputs.exists == 'true'
         run: grype dir:app --fail-on low
       - name: ワークフローの検査（actionlint）
         run: actionlint
