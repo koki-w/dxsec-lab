@@ -57,7 +57,8 @@ echo "== 2 SBOM を作ります（Syft）"
 rm -rf "$W" && cp -r "$L/app" "$W"
 cp "$E/判定シート.csv" "$E/vex-example.json" "$E/指示文.txt" "$W/"
 cd "$W"
-syft dir:. -o cyclonedx-json=sbom.cdx.json -o table
+# SBOM を、人が読みやすいように改行して書き出す
+SYFT_FORMAT_PRETTY=true syft dir:. -o cyclonedx-json=sbom.cdx.json -o table
 echo "== 3 脆弱性の情報と照らし合わせます（Grype。EPSS と KEV の列も出ます）"
 grype sbom:sbom.cdx.json -o json --file grype.json
 grype sbom:sbom.cdx.json -o table
